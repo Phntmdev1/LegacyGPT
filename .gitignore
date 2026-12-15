@@ -1,0 +1,5 @@
+*.docx
+*.ipa
+LegacyGPT.webclip/
+.DS_Store
+Thumbs.db

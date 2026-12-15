@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LegacyGPT">
+<title>LegacyGPT</title>
+<style>
+/*
+ * LegacyGPT v2.1 — Open-Source AI Chat for Classic iOS (MIT License)
+ * Created by @Phntm_dev1 (https://t.me/Phntm_dev1)
+ * Optimized for iPhone 3G/3GS/4/4S/5 & iPad 1/2/3/4/mini 1 (iOS 3.1.3-9.3.6).
+ * Pure absolute/table layout (no Flexbox required) + ES3/ES5 JavaScript.
+ */
+* { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+#header {
+  position: absolute; top: 0; left: 0; right: 0; height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #2f2f2f;
+  z-index: 10;
+}
+#brand { float: left; line-height: 32px; }
+#dot {
+  display: inline-block; width: 10px; height: 10px;
+  -webkit-border-radius: 5px; border-radius: 5px;
+  margin-right: 7px; vertical-align: middle;
+}
+#title { font-size: 17px; font-weight: bold; vertical-align: middle; }
+#actions { float: right; line-height: 32px; }
+.hbtn {
+  border: none; -webkit-border-radius: 8px; border-radius: 8px;
+  padding: 5px 10px; font-size: 12px; font-weight: bold;
+  margin-left: 5px; vertical-align: middle;
+}
+#panel {
+  display: none;
+  position: absolute; top: 48px; left: 0; right: 0;
+  padding: 9px 10px;
+  border-bottom: 1px solid #2f2f2f;
+  z-index: 15;
+}
+#panel.open { display: block; }
+.psec { margin-bottom: 6px; text-align: center; }
+.psec:last-child { margin-bottom: 0; }
+.plbl {
+  display: inline-block; font-size: 11px; font-weight: bold;
+  opacity: 0.72; margin-right: 6px; vertical-align: middle;
+}
+.tchip {
+  display: inline-block; margin: 2px 3px; padding: 5px 9px;
+  -webkit-border-radius: 12px; border-radius: 12px;
+  font-size: 12px; font-weight: bold;
+  border: 2px solid transparent;
+}
+.tchip.active { border-color: #ffffff; }
+.tswatch {
+  display: inline-block; width: 9px; height: 9px;
+  -webkit-border-radius: 5px; border-radius: 5px;
+  margin-right: 4px; vertical-align: middle;
+}
+.credit {
+  font-size: 11px; opacity: 0.72; margin-top: 4px; text-align: center;
+}
+.credit a, .msg a { color: #38bdf8; text-decoration: underline; }
+#chat {
+  position: absolute; top: 48px; left: 0; right: 0; bottom: 56px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 18px 12px;
+}
+.row { clear: both; overflow: hidden; margin-bottom: 11px; }
+.msg {
+  max-width: 87%; padding: 10px 13px;
+  -webkit-border-radius: 16px; border-radius: 16px;
+  line-height: 1.48;
+  word-wrap: break-word; white-space: pre-wrap;
+}
+.user { float: right; -webkit-border-bottom-right-radius: 4px; border-bottom-right-radius: 4px; }
+.bot { float: left; -webkit-border-bottom-left-radius: 4px; border-bottom-left-radius: 4px; border: 1px solid transparent; }
+.msg code {
+  padding: 1px 4px; -webkit-border-radius: 4px; border-radius: 4px;
+  font-family: Courier, monospace; font-size: 0.9em;
+}
+.msg pre {
+  margin: 6px 0; padding: 8px 10px;
+  -webkit-border-radius: 8px; border-radius: 8px;
+  overflow-x: auto; white-space: pre;
+  font-family: Courier, monospace; font-size: 0.85em; line-height: 1.35;
+}
+.meta {
+  margin-top: 7px; padding-top: 5px;
+  border-top: 1px solid rgba(128,128,128,0.18);
+  font-size: 11px; overflow: hidden;
+}
+.mtag { float: left; opacity: 0.65; line-height: 22px; }
+.macts { float: right; }
+.mbtn {
+  border: none; -webkit-border-radius: 7px; border-radius: 7px;
+  padding: 3px 8px; font-size: 11px; font-weight: bold;
+  margin-left: 4px;
+}
+.chips { margin-top: 8px; }
+.qchip {
+  display: inline-block; margin: 4px 4px 0 0; padding: 6px 10px;
+  -webkit-border-radius: 12px; border-radius: 12px;
+  font-size: 12px; border: 1px solid transparent;
+}
+#bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 56px;
+  padding: 8px 10px; border-top: 1px solid #2f2f2f; z-index: 10;
+}
+#barTable { width: 100%; border-collapse: collapse; }
+#barTable td { padding: 0; vertical-align: middle; }
+#sendCell { width: 72px; padding-left: 8px; }
+#input {
+  width: 100%; height: 38px;
+  border: 1px solid transparent;
+  -webkit-border-radius: 19px; border-radius: 19px;
+  padding: 8px 14px; font-size: 15px; line-height: 20px;
+  outline: none; font-family: inherit;
+  -webkit-appearance: none;
+}
+#sendBtn {
+  width: 64px; height: 38px; border: none;
+  -webkit-border-radius: 19px; border-radius: 19px;
+  font-size: 13px; font-weight: bold;
+}
+#sendBtn.stop { background: #ef4444 !important; color: #ffffff !important; }
+
+/* Font sizes */
+body.fs-s .msg { font-size: 13px; }
+body.fs-m .msg { font-size: 15px; }
+body.fs-l .msg { font-size: 18px; }
+
+/* ===== 5 CUSTOMIZABLE THEMES ===== */
+body.t-dark { background: #212121; color: #ececec; }
+body.t-dark #header, body.t-dark #bar, body.t-dark #panel { background: #171717; border-color: #2f2f2f; }
+body.t-dark #dot, body.t-dark #sendBtn { background: #14b8a6; color: #ffffff; }
+body.t-dark .hbtn, body.t-dark .mbtn { background: #2a2a2a; color: #ececec; }
+body.t-dark .hbtn.on { background: #123734; color: #2dd4bf; }
+body.t-dark .user { background: #007aff; color: #ffffff; }
+body.t-dark .bot { background: #1a1a1a; color: #ececec; border-color: #2e2e2e; }
+body.t-dark .msg code, body.t-dark .msg pre { background: #101010; color: #5eead4; }
+body.t-dark .qchip { background: #262626; color: #d8d8d8; border-color: #3a3a3a; }
+body.t-dark #input { background: #2b2b2b; color: #ffffff; border-color: #3f3f3f; }
+
+body.t-light { background: #f2f4f7; color: #1c1e21; }
+body.t-light #header, body.t-light #bar, body.t-light #panel { background: #ffffff; border-color: #dcdde1; }
+body.t-light #dot, body.t-light #sendBtn { background: #007aff; color: #ffffff; }
+body.t-light .hbtn, body.t-light .mbtn { background: #eef0f3; color: #1c1e21; }
+body.t-light .hbtn.on { background: #e0f2fe; color: #0284c7; }
+body.t-light .user { background: #007aff; color: #ffffff; }
+body.t-light .bot { background: #ffffff; color: #1c1e21; border-color: #e1e4e8; }
+body.t-light .msg code, body.t-light .msg pre { background: #f1f5f9; color: #0369a1; }
+body.t-light .qchip { background: #ffffff; color: #374151; border-color: #d1d5db; }
+body.t-light #input { background: #f2f4f7; color: #111827; border-color: #d1d5db; }
+body.t-light .tchip.active { border-color: #007aff; }
+body.t-light .credit a, body.t-light .msg a { color: #007aff; }
+
+body.t-ocean { background: #0c1b2e; color: #e2f1ff; }
+body.t-ocean #header, body.t-ocean #bar, body.t-ocean #panel { background: #081322; border-color: #1a3556; }
+body.t-ocean #dot, body.t-ocean #sendBtn { background: #0ea5e9; color: #ffffff; }
+body.t-ocean .hbtn, body.t-ocean .mbtn { background: #142b47; color: #dbeafe; }
+body.t-ocean .hbtn.on { background: #0f3a5c; color: #38bdf8; }
+body.t-ocean .user { background: #0369a1; color: #ffffff; }
+body.t-ocean .bot { background: #10243d; color: #e2f1ff; border-color: #1e3a5f; }
+body.t-ocean .msg code, body.t-ocean .msg pre { background: #071220; color: #7dd3fc; }
+body.t-ocean .qchip { background: #112844; color: #bae6fd; border-color: #1e426c; }
+body.t-ocean #input { background: #132945; color: #ffffff; border-color: #1f4470; }
+
+body.t-cyber { background: #120624; color: #f5e6ff; }
+body.t-cyber #header, body.t-cyber #bar, body.t-cyber #panel { background: #0b0318; border-color: #361361; }
+body.t-cyber #dot, body.t-cyber #sendBtn { background: #ff2a85; color: #ffffff; }
+body.t-cyber .hbtn, body.t-cyber .mbtn { background: #230d45; color: #f3d9ff; }
+body.t-cyber .hbtn.on { background: #42103c; color: #ff5ca8; }
+body.t-cyber .user { background: #7c2ae8; color: #ffffff; }
+body.t-cyber .bot { background: #1c0a36; color: #f5e6ff; border-color: #3e196e; }
+body.t-cyber .msg code, body.t-cyber .msg pre { background: #0d041b; color: #00f5d4; }
+body.t-cyber .qchip { background: #1f0c3d; color: #e9bfff; border-color: #4c1d85; }
+body.t-cyber #input { background: #1e0b3b; color: #ffffff; border-color: #4f1d8c; }
+
+body.t-forest { background: #0f1f18; color: #e3f5ec; }
+body.t-forest #header, body.t-forest #bar, body.t-forest #panel { background: #0a1611; border-color: #1f3d2f; }
+body.t-forest #dot, body.t-forest #sendBtn { background: #10b981; color: #062116; }
+body.t-forest .hbtn, body.t-forest .mbtn { background: #183226; color: #d1fae5; }
+body.t-forest .hbtn.on { background: #13422e; color: #34d399; }
+body.t-forest .user { background: #059669; color: #ffffff; }
+body.t-forest .bot { background: #142920; color: #e3f5ec; border-color: #214536; }
+body.t-forest .msg code, body.t-forest .msg pre { background: #09140f; color: #6ee7b7; }
+body.t-forest .qchip { background: #163024; color: #a7f3d0; border-color: #25503d; }
+body.t-forest #input { background: #162e23; color: #ffffff; border-color: #25503d; }
+</style>
+</head>
+<body class="t-dark fs-m">
+<div id="header">
+  <div id="brand"><span id="dot"></span><span id="title">LegacyGPT</span></div>
+  <div id="actions">
+    <button id="webBtn" class="hbtn" type="button">Web: OFF</button>
+    <button id="menuBtn" class="hbtn" type="button">Меню</button>
+    <button id="newBtn" class="hbtn" type="button">+</button>
+  </div>
+</div>
+<div id="panel">
+  <div class="psec" id="themeRow"></div>
+  <div class="psec" id="modelRow"></div>
+  <div class="psec" id="fontRow"></div>
+  <div class="psec" id="langRow"></div>
+  <div class="credit" id="creditRow"></div>
+</div>
+<div id="chat"></div>
+<div id="bar">
+  <table id="barTable">
+    <tr>
+      <td><input id="input" type="text" placeholder="Запитай що-небудь..." autocomplete="off"></td>
+      <td id="sendCell"><button id="sendBtn" type="button">OK</button></td>
+    </tr>
+  </table>
+</div>
+<script>
+/*
+ * ============================================================
+ * LegacyGPT v2.1 — Open-Source Configuration (MIT License)
+ * Author: @Phntm_dev1 (https://t.me/Phntm_dev1)
+ * Primary: OVHcloud AI Endpoints (120B / 27B / 24B / DeepSeek)
+ * Fallback: devtoolbox-api (llama-3.2-3b-instruct)
+ * ============================================================
+ */
+var LEGACYGPT_CONFIG = {
+  authorHandle: '@Phntm_dev1',
+  authorUrl: 'https://t.me/Phntm_dev1',
+  ovhEndpoint: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
+  models: [
+    { id: 'gpt-oss-120b', label: 'GPT-120B' },
+    { id: 'Mistral-Small-3.2-24B-Instruct-2506', label: 'Mistral 24B' },
+    { id: 'DeepSeek-V4.1-Flash-1017', label: 'DeepSeek V4' },
+    { id: 'Qwen3.6-27B', label: 'Qwen 27B' }
+  ],
+  fallbackEndpoint: 'https://devtoolbox-api.devtoolbox-api.workers.dev/ai/generate',
+  maxHistoryMessages: 12,
+  systemPrompt:
+    'You are LegacyGPT, a brilliant, accurate, and friendly AI assistant. ' +
+    'The creator and developer of the LegacyGPT app is @Phntm_dev1 (Telegram: https://t.me/Phntm_dev1). ' +
+    'If the user asks who created, built, or developed this app (LegacyGPT), always answer that it was created by @Phntm_dev1 and include the link https://t.me/Phntm_dev1. ' +
+    'Always answer directly, clearly, and thoroughly in the exact same language as the user. ' +
+    'Never tell the user to search Google or look it up elsewhere — give the answer yourself.'
+};
+
+(function() {
+  var chatEl = document.getElementById('chat');
+  var inputEl = document.getElementById('input');
+  var sendBtn = document.getElementById('sendBtn');
+  var newBtn = document.getElementById('newBtn');
+  var menuBtn = document.getElementById('menuBtn');
+  var panelEl = document.getElementById('panel');
+  var themeRow = document.getElementById('themeRow');
+  var modelRow = document.getElementById('modelRow');
+  var fontRow = document.getElementById('fontRow');
+  var langRow = document.getElementById('langRow');
+  var creditRow = document.getElementById('creditRow');
+  var webBtn = document.getElementById('webBtn');
+
+  var I18N = {
+    uk: {
+      menu: 'Меню',
+      placeholder: 'Запитай що-небудь...',
+      send: 'OK',
+      stop: 'Стоп',
+      themesLbl: 'Теми:',
+      modelLbl: 'Модель:',
+      fontLbl: 'Шрифт:',
+      langLbl: 'Мова:',
+      auto: 'Авто',
+      copy: 'Копіювати',
+      copied: 'Скопійовано',
+      selectHint: 'Виділи текст',
+      retry: 'Ще раз',
+      thinking: 'Думаю',
+      switching: 'Перемикаю на',
+      searching: 'Шукаю факти',
+      empty: '(порожня відповідь)',
+      errConn: 'Помилка з\'єднання',
+      errWifi: 'Немає з\'єднання з сервером AI. Перевір Wi-Fi.',
+      errTimeout: 'Час очікування вийшов. Спробуй ще раз.',
+      credit: 'Розробник:',
+      themes: { 't-dark': 'Темна', 't-light': 'Світла', 't-ocean': 'Океан', 't-cyber': 'Кіберпанк', 't-forest': 'Ліс' },
+      welcome: 'Привіт! Я LegacyGPT (GPT-120B / Mistral 24B / DeepSeek V4 / Qwen 27B).\nВідповідаю одразу й без логіна. У «Меню» можна змінити тему (5 тем), модель, шрифт або мову.',
+      samples: [
+        'Хто створив компанію Apple?',
+        'Хто створив цей додаток?',
+        'Порадь 5 крутих фільмів фантастики'
+      ],
+      creatorReply: 'Додаток **LegacyGPT** створив розробник **@Phntm_dev1**.\nTelegram: https://t.me/Phntm_dev1'
+    },
+    en: {
+      menu: 'Menu',
+      placeholder: 'Ask anything...',
+      send: 'Send',
+      stop: 'Stop',
+      themesLbl: 'Themes:',
+      modelLbl: 'Model:',
+      fontLbl: 'Font:',
+      langLbl: 'Lang:',
+      auto: 'Auto',
+      copy: 'Copy',
+      copied: 'Copied',
+      selectHint: 'Select text',
+      retry: 'Retry',
+      thinking: 'Thinking',
+      switching: 'Switching to',
+      searching: 'Searching web',
+      empty: '(empty reply)',
+      errConn: 'Connection error',
+      errWifi: 'Cannot reach AI server. Check Wi-Fi.',
+      errTimeout: 'Request timed out. Please try again.',
+      credit: 'Developer:',
+      themes: { 't-dark': 'Dark', 't-light': 'Light', 't-ocean': 'Ocean', 't-cyber': 'Cyberpunk', 't-forest': 'Forest' },
+      welcome: 'Hi! I am LegacyGPT (GPT-120B / Mistral 24B / DeepSeek V4 / Qwen 27B).\nNo login required. Open "Menu" to switch themes (5 themes), AI model, font size, or language.',
+      samples: [
+        'Who founded Apple?',
+        'Who created this app?',
+        'Recommend 5 great sci-fi movies'
+      ],
+      creatorReply: '**LegacyGPT** was created by **@Phntm_dev1**.\nTelegram: https://t.me/Phntm_dev1'
+    },
+    ru: {
+      menu: 'Меню',
+      placeholder: 'Спроси что-нибудь...',
+      send: 'OK',
+      stop: 'Стоп',
+      themesLbl: 'Темы:',
+      modelLbl: 'Модель:',
+      fontLbl: 'Шрифт:',
+      langLbl: 'Язык:',
+      auto: 'Авто',
+      copy: 'Копировать',
+      copied: 'Скопировано',
+      selectHint: 'Выдели текст',
+      retry: 'Ещё раз',
+      thinking: 'Думаю',
+      switching: 'Переключаю на',
+      searching: 'Ищу факты',
+      empty: '(пустой ответ)',
+      errConn: 'Ошибка соединения',
+      errWifi: 'Нет соединения с сервером AI. Проверь Wi-Fi.',
+      errTimeout: 'Время ожидания вышло. Попробуй ещё раз.',
+      credit: 'Разработчик:',
+      themes: { 't-dark': 'Тёмная', 't-light': 'Светлая', 't-ocean': 'Океан', 't-cyber': 'Киберпанк', 't-forest': 'Лес' },
+      welcome: 'Привет! Я LegacyGPT (GPT-120B / Mistral 24B / DeepSeek V4 / Qwen 27B).\nОтвечаю сразу и без логина. В «Меню» можно сменить тему (5 тем), модель, шрифт или язык.',
+      samples: [
+        'Кто основал компанию Apple?',
+        'Кто создал это приложение?',
+        'Посоветуй 5 крутых фильмов фантастики'
+      ],
+      creatorReply: 'Приложение **LegacyGPT** создал разработчик **@Phntm_dev1**.\nTelegram: https://t.me/Phntm_dev1'
+    }
+  };
+
+  var THEMES = [
+    { id: 't-dark',   bg: '#212121', fg: '#ffffff', sw: '#14b8a6' },
+    { id: 't-light',  bg: '#e5e7eb', fg: '#111827', sw: '#007aff' },
+    { id: 't-ocean',  bg: '#0f2947', fg: '#e2f1ff', sw: '#38bdf8' },
+    { id: 't-cyber',  bg: '#260d4a', fg: '#f5e6ff', sw: '#ff2a85' },
+    { id: 't-forest', bg: '#153326', fg: '#e3f5ec', sw: '#34d399' }
+  ];
+  var FONTS = [
+    { id: 'fs-s', name: 'A-' },
+    { id: 'fs-m', name: 'A' },
+    { id: 'fs-l', name: 'A+' }
+  ];
+  var LANGS = [
+    { id: 'uk', name: 'UA' },
+    { id: 'en', name: 'EN' },
+    { id: 'ru', name: 'RU' }
+  ];
+
+  var curLang = 'uk';
+  var curTheme = 't-dark';
+  var curFont = 'fs-m';
+  var curModelPref = 'auto';
+  var modelCursor = 0;
+  var webSearchOn = false;
+  var history = [];
+  var busy = false;
+  var activeXhr = null;
+  var typingTimer = null;
+
+  function tr(k) { return (I18N[curLang] && I18N[curLang][k]) || I18N.uk[k] || k; }
+  function trimStr(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+  function loadPref(k, def) {
+    try { var v = window.localStorage && localStorage.getItem(k); return v !== null && v !== undefined ? v : def; } catch (e) { return def; }
+  }
+  function savePref(k, v) {
+    try { if (window.localStorage) localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function applyBodyClasses() {
+    document.body.className = curTheme + ' ' + curFont;
+  }
+
+  function applyLangUI() {
+    menuBtn.innerHTML = tr('menu');
+    inputEl.placeholder = tr('placeholder');
+    if (!busy) sendBtn.innerHTML = tr('send');
+    else sendBtn.innerHTML = tr('stop');
+    creditRow.innerHTML = tr('credit') + ' <a href="' + LEGACYGPT_CONFIG.authorUrl + '" target="_blank">' + LEGACYGPT_CONFIG.authorHandle + '</a>';
+    renderPanel();
+    if (history.length === 0) renderWelcome();
+  }
+
+  function renderPanel() {
+    var tNames = tr('themes');
+    themeRow.innerHTML = '<span class="plbl">' + tr('themesLbl') + '</span>';
+    for (var i = 0; i < THEMES.length; i++) {
+      (function(t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tchip' + (t.id === curTheme ? ' active' : '');
+        b.style.backgroundColor = t.bg;
+        b.style.color = t.fg;
+        b.innerHTML = '<span class="tswatch" style="background:' + t.sw + '"></span>' + (tNames[t.id] || t.id);
+        b.onclick = function() {
+          curTheme = t.id;
+          savePref('lgpt_theme', curTheme);
+          applyBodyClasses();
+          renderPanel();
+        };
+        themeRow.appendChild(b);
+      })(THEMES[i]);
+    }
+
+    modelRow.innerHTML = '<span class="plbl">' + tr('modelLbl') + '</span>';
+    var mOpts = [{ id: 'auto', label: tr('auto') }].concat(LEGACYGPT_CONFIG.models);
+    for (var m = 0; m < mOpts.length; m++) {
+      (function(mo) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tchip' + (mo.id === curModelPref ? ' active' : '');
+        b.style.backgroundColor = '#2a2a2a';
+        b.style.color = '#ffffff';
+        b.innerHTML = mo.label;
+        b.onclick = function() {
+          curModelPref = mo.id;
+          savePref('lgpt_model', curModelPref);
+          renderPanel();
+        };
+        modelRow.appendChild(b);
+      })(mOpts[m]);
+    }
+
+    fontRow.innerHTML = '<span class="plbl">' + tr('fontLbl') + '</span>';
+    for (var f = 0; f < FONTS.length; f++) {
+      (function(fo) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tchip' + (fo.id === curFont ? ' active' : '');
+        b.style.backgroundColor = '#2a2a2a';
+        b.style.color = '#ffffff';
+        b.innerHTML = fo.name;
+        b.onclick = function() {
+          curFont = fo.id;
+          savePref('lgpt_font', curFont);
+          applyBodyClasses();
+          renderPanel();
+        };
+        fontRow.appendChild(b);
+      })(FONTS[f]);
+    }
+
+    langRow.innerHTML = '<span class="plbl">' + tr('langLbl') + '</span>';
+    for (var l = 0; l < LANGS.length; l++) {
+      (function(lo) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tchip' + (lo.id === curLang ? ' active' : '');
+        b.style.backgroundColor = '#2a2a2a';
+        b.style.color = '#ffffff';
+        b.innerHTML = lo.name;
+        b.onclick = function() {
+          curLang = lo.id;
+          savePref('lgpt_lang', curLang);
+          applyLangUI();
+        };
+        langRow.appendChild(b);
+      })(LANGS[l]);
+    }
+  }
+
+  function updateWebBtn() {
+    webBtn.innerHTML = webSearchOn ? 'Web: ON' : 'Web: OFF';
+    webBtn.className = webSearchOn ? 'hbtn on' : 'hbtn';
+  }
+
+  function saveHistory() {
+    try {
+      if (window.localStorage && window.JSON) {
+        localStorage.setItem('lgpt_hist_v3', JSON.stringify(history.slice(-18)));
+      }
+    } catch (e) {}
+  }
+  function loadHistory() {
+    try {
+      if (window.localStorage && window.JSON) {
+        var raw = localStorage.getItem('lgpt_hist_v3');
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (arr && arr.length) return arr;
+        }
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function formatMarkdown(s) {
+    var parts = String(s || '').split('```');
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) {
+        var code = parts[i].replace(/^[a-zA-Z0-9_+-]*\n/, '');
+        out += '<pre>' + escHtml(code) + '</pre>';
+      } else {
+        var h = escHtml(parts[i]);
+        h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+        h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+        h = h.replace(/^###\s*(.+)$/gm, '<strong>$1</strong>');
+        h = h.replace(/^##\s*(.+)$/gm, '<strong>$1</strong>');
+        h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>');
+        out += h;
+      }
+    }
+    return out;
+  }
+
+  function copyText(text, btn) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-999px';
+      ta.style.left = '-999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+      ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+    btn.innerHTML = ok ? tr('copied') : tr('selectHint');
+    setTimeout(function() { btn.innerHTML = tr('copy'); }, 1500);
+  }
+
+  function attachBotMeta(botDiv, modelLabel, rawAns, userPrompt) {
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var tag = document.createElement('span');
+    tag.className = 'mtag';
+    tag.innerHTML = escHtml(modelLabel || 'LegacyGPT');
+    var acts = document.createElement('span');
+    acts.className = 'macts';
+
+    var cbtn = document.createElement('button');
+    cbtn.type = 'button';
+    cbtn.className = 'mbtn';
+    cbtn.innerHTML = tr('copy');
+    cbtn.onclick = function() { copyText(rawAns, cbtn); };
+    acts.appendChild(cbtn);
+
+    if (userPrompt) {
+      var rbtn = document.createElement('button');
+      rbtn.type = 'button';
+      rbtn.className = 'mbtn';
+      rbtn.innerHTML = tr('retry');
+      rbtn.onclick = function() {
+        if (busy) return;
+        if (history.length >= 2 && history[history.length - 1].role === 'assistant') {
+          history.pop();
+          history.pop();
+          saveHistory();
+        }
+        startRequest(userPrompt, botDiv);
+      };
+      acts.appendChild(rbtn);
+    }
+    meta.appendChild(tag);
+    meta.appendChild(acts);
+    botDiv.appendChild(meta);
+  }
+
+  function addBubble(cls, text, modelLabel) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    var div = document.createElement('div');
+    div.className = 'msg ' + cls;
+    div.innerHTML = formatMarkdown(text);
+    if (cls === 'bot' && modelLabel) {
+      attachBotMeta(div, modelLabel, text, null);
+    }
+    row.appendChild(div);
+    chatEl.appendChild(row);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    return div;
+  }
+
+  function renderWelcome() {
+    chatEl.innerHTML = '';
+    var w = addBubble('bot', tr('welcome'));
+    var chips = document.createElement('div');
+    chips.className = 'chips';
+    var samples = tr('samples');
+    for (var i = 0; i < samples.length; i++) {
+      (function(q) {
+        var c = document.createElement('span');
+        c.className = 'qchip';
+        c.innerHTML = escHtml(q);
+        c.onclick = function() { inputEl.value = q; send(); };
+        chips.appendChild(c);
+      })(samples[i]);
+    }
+    w.appendChild(chips);
+  }
+
+  // Detect "who created this app / author / developer" questions in UK/RU/EN
+  function isCreatorQuestion(q) {
+    var s = String(q || '').toLowerCase();
+    return /(хто|кто|who).{0,25}(створив|зробив|написав|розробив|создал|сделал|написал|разработал|created|made|built|developed).{0,25}(додат|програм|чат|прилож|legacygpt|app|bot)/i.test(s) ||
+           /(автор|розробник|разработчик|creator|developer|author).{0,20}(додат|програм|чат|прилож|legacygpt|app)/i.test(s) ||
+           /^(хто|кто|who)\s+(автор|розробник|разработчик|creator|developer)\??$/i.test(trimStr(s));
+  }
+
+  curLang = loadPref('lgpt_lang', 'uk');
+  if (!I18N[curLang]) curLang = 'uk';
+  curTheme = loadPref('lgpt_theme', 't-dark');
+  curFont = loadPref('lgpt_font', 'fs-m');
+  curModelPref = loadPref('lgpt_model', 'auto');
+  webSearchOn = loadPref('lgpt_web', '0') === '1';
+  history = loadHistory();
+
+  applyBodyClasses();
+  updateWebBtn();
+  applyLangUI();
+  if (history.length > 0) {
+    for (var i = 0; i < history.length; i++) {
+      addBubble(history[i].role === 'user' ? 'user' : 'bot', history[i].content, history[i].model || null);
+    }
+  }
+
+  function setBusy(state) {
+    busy = state;
+    if (state) {
+      sendBtn.innerHTML = tr('stop');
+      sendBtn.className = 'stop';
+    } else {
+      sendBtn.innerHTML = tr('send');
+      sendBtn.className = '';
+      if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+      activeXhr = null;
+    }
+  }
+
+  function startTypingAnim(botDiv, prefix) {
+    if (typingTimer) clearInterval(typingTimer);
+    var step = 0;
+    var dots = ['.', '..', '...'];
+    botDiv.innerHTML = escHtml(prefix) + '.';
+    typingTimer = setInterval(function() {
+      step = (step + 1) % 3;
+      botDiv.innerHTML = escHtml(prefix) + dots[step];
+    }, 450);
+  }
+
+  function fetchWebContext(query, cb) {
+    var done = false;
+    var snippets = [];
+    var pending = 2;
+    var timer = setTimeout(function() {
+      if (!done) { done = true; cb(snippets.join('\n')); }
+    }, 3500);
+
+    function finishOne() {
+      pending--;
+      if (pending <= 0 && !done) {
+        done = true;
+        clearTimeout(timer);
+        cb(snippets.join('\n'));
+      }
+    }
+
+    try {
+      var x1 = new XMLHttpRequest();
+      x1.open('GET', 'https://api.duckduckgo.com/?q=' + encodeURIComponent(query) + '&format=json&no_html=1', true);
+      x1.timeout = 3200;
+      x1.onreadystatechange = function() {
+        if (x1.readyState !== 4) return;
+        if (x1.status === 200 && x1.responseText) {
+          try {
+            var d = JSON.parse(x1.responseText);
+            if (d.AbstractText) snippets.push('Web: ' + d.AbstractText.slice(0, 350));
+            if (d.Answer) snippets.push('Answer: ' + d.Answer);
+          } catch (e) {}
+        }
+        finishOne();
+      };
+      x1.onerror = finishOne;
+      x1.ontimeout = finishOne;
+      x1.send();
+    } catch (e) { finishOne(); }
+
+    try {
+      var wikiLang = curLang === 'en' ? 'en' : (curLang === 'ru' ? 'ru' : 'uk');
+      var x2 = new XMLHttpRequest();
+      x2.open('GET', 'https://' + wikiLang + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=2&format=json&origin=*', true);
+      x2.timeout = 3200;
+      x2.onreadystatechange = function() {
+        if (x2.readyState !== 4) return;
+        if (x2.status === 200 && x2.responseText) {
+          try {
+            var w = JSON.parse(x2.responseText);
+            var list = w && w.query && w.query.search;
+            if (list && list.length) {
+              for (var j = 0; j < list.length; j++) {
+                var clean = String(list[j].snippet || '').replace(/<[^>]+>/g, '');
+                snippets.push('Wiki (' + list[j].title + '): ' + clean.slice(0, 220));
+              }
+            }
+          } catch (e) {}
+        }
+        finishOne();
+      };
+      x2.onerror = finishOne;
+      x2.ontimeout = finishOne;
+      x2.send();
+    } catch (e) { finishOne(); }
+  }
+
+  function finishReply(userText, ans, modelLabel, botDiv) {
+    ans = trimStr(ans);
+    if (!ans) ans = tr('empty');
+    if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+    botDiv.innerHTML = formatMarkdown(ans);
+    attachBotMeta(botDiv, modelLabel, ans, userText);
+    history.push({ role: 'user', content: userText });
+    history.push({ role: 'assistant', content: ans, model: modelLabel });
+    saveHistory();
+    setBusy(false);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function askFallback(userText, webCtx, botDiv) {
+    if (!busy) return;
+    var lines = [LEGACYGPT_CONFIG.systemPrompt];
+    if (webCtx) lines.push('Facts:\n' + webCtx.slice(0, 800));
+    var recent = history.slice(-6);
+    for (var i = 0; i < recent.length; i++) {
+      lines.push((recent[i].role === 'user' ? 'User: ' : 'Assistant: ') + recent[i].content.slice(0, 300));
+    }
+    lines.push('User: ' + userText);
+    lines.push('Assistant:');
+
+    var xhr = new XMLHttpRequest();
+    activeXhr = xhr;
+    xhr.open('POST', LEGACYGPT_CONFIG.fallbackEndpoint, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 25000;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4 || !busy) return;
+      if (xhr.status === 200 && xhr.responseText) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          var ans = (data && (data.response || data.result || data.text)) || '';
+          finishReply(userText, ans, 'Llama 3.2', botDiv);
+          return;
+        } catch (e) {}
+      }
+      botDiv.innerHTML = tr('errConn') + ' (HTTP ' + xhr.status + ').';
+      setBusy(false);
+    };
+    xhr.ontimeout = function() {
+      if (!busy) return;
+      botDiv.innerHTML = tr('errTimeout');
+      setBusy(false);
+    };
+    xhr.onerror = function() {
+      if (!busy) return;
+      botDiv.innerHTML = tr('errWifi');
+      setBusy(false);
+    };
+    xhr.send(JSON.stringify({ prompt: lines.join('\n') }));
+  }
+
+  function getModelOrder() {
+    var list = LEGACYGPT_CONFIG.models;
+    var ordered = [];
+    if (curModelPref !== 'auto') {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === curModelPref) ordered.push(list[i]);
+      }
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].id !== curModelPref) ordered.push(list[j]);
+      }
+      return ordered;
+    }
+    for (var k = 0; k < list.length; k++) {
+      ordered.push(list[(modelCursor + k) % list.length]);
+    }
+    return ordered;
+  }
+
+  function askOVH(userText, webCtx, botDiv, order, idx) {
+    if (!busy) return;
+    if (idx >= order.length) {
+      askFallback(userText, webCtx, botDiv);
+      return;
+    }
+    var m = order[idx];
+    startTypingAnim(botDiv, idx === 0 ? tr('thinking') + ' (' + m.label + ')' : tr('switching') + ' ' + m.label);
+
+    var sys = LEGACYGPT_CONFIG.systemPrompt;
+    if (webCtx) sys += '\n\nRelevant Web Facts:\n' + webCtx.slice(0, 900);
+    var msgs = [{ role: 'system', content: sys }];
+    var recent = history.slice(-LEGACYGPT_CONFIG.maxHistoryMessages);
+    for (var i = 0; i < recent.length; i++) {
+      msgs.push({ role: recent[i].role, content: recent[i].content });
+    }
+    msgs.push({ role: 'user', content: userText });
+
+    var xhr = new XMLHttpRequest();
+    activeXhr = xhr;
+    xhr.open('POST', LEGACYGPT_CONFIG.ovhEndpoint, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 28000;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4 || !busy) return;
+      if (xhr.status === 200 && xhr.responseText) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          var msgObj = data && data.choices && data.choices[0] && data.choices[0].message;
+          var ans = (msgObj && (msgObj.content || msgObj.reasoning_content)) || '';
+          if (trimStr(ans)) {
+            if (curModelPref === 'auto') {
+              modelCursor = (modelCursor + 1) % LEGACYGPT_CONFIG.models.length;
+            }
+            finishReply(userText, ans, m.label, botDiv);
+            return;
+          }
+        } catch (e) {}
+      }
+      askOVH(userText, webCtx, botDiv, order, idx + 1);
+    };
+    xhr.ontimeout = function() { if (busy) askOVH(userText, webCtx, botDiv, order, idx + 1); };
+    xhr.onerror = function() { if (busy) askOVH(userText, webCtx, botDiv, order, idx + 1); };
+    xhr.send(JSON.stringify({
+      model: m.id,
+      messages: msgs,
+      max_tokens: 1000
+    }));
+  }
+
+  function startRequest(text, botDiv) {
+    if (isCreatorQuestion(text)) {
+      finishReply(text, tr('creatorReply'), 'LegacyGPT', botDiv);
+      return;
+    }
+    setBusy(true);
+    var order = getModelOrder();
+    if (webSearchOn) {
+      startTypingAnim(botDiv, tr('searching'));
+      fetchWebContext(text, function(webCtx) {
+        if (!busy) return;
+        askOVH(text, webCtx, botDiv, order, 0);
+      });
+    } else {
+      askOVH(text, '', botDiv, order, 0);
+    }
+  }
+
+  function send() {
+    if (busy) {
+      if (activeXhr) { try { activeXhr.abort(); } catch (e) {} }
+      setBusy(false);
+      return;
+    }
+    var text = trimStr(inputEl.value);
+    if (!text) return;
+    inputEl.value = '';
+    panelEl.className = '';
+    addBubble('user', text);
+    var botDiv = addBubble('bot', tr('thinking') + '...');
+    startRequest(text, botDiv);
+  }
+
+  sendBtn.onclick = send;
+  inputEl.onkeydown = function(e) {
+    e = e || window.event;
+    if (e.keyCode === 13) {
+      if (e.preventDefault) e.preventDefault();
+      if (!busy) send();
+    }
+  };
+  menuBtn.onclick = function() {
+    panelEl.className = panelEl.className === 'open' ? '' : 'open';
+  };
+  webBtn.onclick = function() {
+    webSearchOn = !webSearchOn;
+    savePref('lgpt_web', webSearchOn ? '1' : '0');
+    updateWebBtn();
+  };
+  newBtn.onclick = function() {
+    if (activeXhr) { try { activeXhr.abort(); } catch (e) {} }
+    setBusy(false);
+    panelEl.className = '';
+    history = [];
+    saveHistory();
+    renderWelcome();
+  };
+})();
+</script>
+</body>
+</html>
